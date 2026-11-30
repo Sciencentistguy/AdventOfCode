@@ -36,7 +36,7 @@
       in {
         haskellProjects.aoc = {
           projectFlakeName = "aoc-haskell";
-          basePackages = pkgs.haskell.packages.ghc9122;
+          basePackages = pkgs.haskell.packages.ghc912;
         };
 
         devShells = rec {
