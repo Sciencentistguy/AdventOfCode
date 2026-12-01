@@ -5,6 +5,7 @@ use std::str::pattern::Pattern;
 
 use collect_slice::CollectSlice;
 use ndarray::Array2;
+use num_traits::{PrimInt, WrappingAdd, WrappingMul, WrappingSub};
 use smallvec::SmallVec;
 
 pub mod vec2d;
@@ -125,5 +126,40 @@ impl<U: Copy> Neighbours for Array2<U> {
             self.get((x.wrapping_add_signed(*dx), y.wrapping_add_signed(*dy)))
                 .copied()
         })
+    }
+}
+
+#[inline]
+pub fn parse_asciinum_fast<T>(slice: &[u8]) -> T
+where
+    T: PrimInt + WrappingAdd + WrappingMul + WrappingSub + From<u8>,
+{
+    let ten: T = 10u8.into();
+    let zero: T = b'0'.into();
+    slice.iter().fold(T::zero(), |acc, &b| {
+        let d: T = b.into();
+        acc.wrapping_mul(&ten).wrapping_add(&d.wrapping_sub(&zero))
+    })
+}
+
+#[inline]
+pub const fn array_range<const N: usize>(start: usize) -> [usize; N] {
+    let mut arr = [0; N];
+    let mut i = start;
+    while i < arr.len() {
+        arr[i] = i;
+        i += 1;
+    }
+    arr
+}
+
+#[cfg(test)]
+mod test {
+    use crate::parse_asciinum_fast;
+
+    #[test]
+    fn test_parse_asciinum_fast() {
+        assert_eq!(123, parse_asciinum_fast(b"123"));
+        assert_eq!(123444, parse_asciinum_fast(b"123444"))
     }
 }

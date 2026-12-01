@@ -1,0 +1,1 @@
+The feature dubious_soundness enables some optimisations that are sound for valid puzzle inputs, but don't meet the strict defintion of "sound": the functions could be used to cause UB from safe code. this is fine however becuase this is AoC
