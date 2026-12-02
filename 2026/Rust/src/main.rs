@@ -1,5 +1,5 @@
 #![feature(portable_simd)]
-#![feature(iter_array_chunks)]
+#![feature(generic_const_exprs)]
 
 use std::process::ExitCode;
 

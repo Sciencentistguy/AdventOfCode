@@ -16,6 +16,7 @@ color-eyre = "0.6.3"
 criterion = "0.8.2"
 itertools = "0.15.0"
 bstr = "1.14.0"
+safe-transmute = "0.11.3"
 
 [[bench]]
 name = "aoc_2026"
