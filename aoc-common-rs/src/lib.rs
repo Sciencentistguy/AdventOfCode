@@ -153,6 +153,54 @@ pub const fn array_range<const N: usize>(start: usize) -> [usize; N] {
     arr
 }
 
+#[inline]
+pub fn count_bytes<const BINS: usize>(data: &[u8]) -> [usize; BINS] {
+    use std::simd::prelude::*;
+
+    const LANES: usize = 32; // AVX2
+
+    // Replaces the `[(); BINS - 1]:` bound; fails at monomorphisation time
+    const { assert!(BINS >= 1) };
+
+    let mut counts = [0; BINS];
+
+    let (head, body, tail) = data.as_simd::<LANES>();
+    for &b in head.iter().chain(tail) {
+        counts[b as usize] += 1; // panics if a byte is >= BINS
+    }
+
+    // Sized BINS, but only 0..BINS-1 are used; the last slot is dead
+    let keys: [Simd<u8, LANES>; BINS] = std::array::from_fn(|i| Simd::splat(i as u8));
+
+    for block in body.chunks(255) {
+        let mut acc = [Simd::<u8, LANES>::splat(0); BINS];
+        for &v in block {
+            for i in 0..BINS - 1 {
+                // mask true = 0xFF; wrapping subtract == +1
+                acc[i] -= v.simd_eq(keys[i]).to_simd().cast::<u8>();
+            }
+        }
+        for i in 0..BINS - 1 {
+            counts[i] += acc[i].cast::<u16>().reduce_sum() as usize;
+        }
+    }
+
+    // Everything not counted in bins 0..BINS-1 is the last bin (also covers head/tail)
+    counts[BINS - 1] = data.len() - counts[..BINS - 1].iter().sum::<usize>();
+    counts
+}
+
+pub const fn dup(a: [u8; 16]) -> [u8; 32] {
+    let mut o = [0u8; 32];
+    let mut i = 0;
+    while i < 16 {
+        o[i] = a[i];
+        o[i + 16] = a[i];
+        i += 1;
+    }
+    o
+}
+
 #[cfg(test)]
 mod test {
     use crate::parse_asciinum_fast;
