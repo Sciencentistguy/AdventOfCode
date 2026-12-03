@@ -40,7 +40,7 @@ impl Guard {
     }
 
     fn turn_right(&mut self) {
-        self.facing.rotate_right();
+        self.facing = self.facing.rotate_right();
     }
 }
 

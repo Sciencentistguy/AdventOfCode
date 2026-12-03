@@ -30,11 +30,12 @@ impl<T> Vec2D<T> {
         Some(Self { x: x?, y: y? })
     }
 
-    pub fn rotate_right(&mut self)
+    #[must_use]
+    pub fn rotate_right(&self) -> Self
     where
         T: Neg<Output = T> + Copy,
     {
-        *self = Self::new(-self.y, self.x);
+        Self::new(-self.y, self.x)
     }
 
     pub fn is_divisible_by(&self, divisor: T) -> bool

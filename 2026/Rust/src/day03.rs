@@ -1,22 +1,32 @@
-use std::{collections::HashSet, fmt::Display};
+use std::fmt::Display;
 
 use common::Vec2D;
-use itertools::Itertools;
+use const_combinations::IterExt;
 use ndarray::Array2;
+use rustc_hash::FxHashSet;
 
 type Parsed = Array2<GroundState>;
 type Solution = u64;
 
+#[repr(u8)]
 #[derive(Default, Debug, PartialEq, PartialOrd, Ord, Eq, Clone, Copy)]
 pub enum GroundState {
     #[default]
-    Empty,
-    Tree,
+    Empty = 0,
+    Tree = 1,
 }
 
 impl GroundState {
     fn is_tree(&self) -> bool {
         matches!(self, GroundState::Tree)
+    }
+
+    fn from_char(by: u8) -> Self {
+        if (by & 1) == 0 {
+            Self::Empty
+        } else {
+            Self::Tree
+        }
     }
 }
 
@@ -37,38 +47,33 @@ pub fn parse(input: &str) -> Parsed {
     let lines = input.lines().collect::<Vec<_>>();
     let y_max = lines.len();
     let x_max = lines.first().unwrap().len();
-    let mut arr = Array2::default((x_max, y_max));
+    let mut arr = Array2::default((y_max, x_max));
     for (y, line) in lines.iter().enumerate() {
         for (x, by) in line.bytes().enumerate() {
-            arr[(x, y)] = match by {
-                b'#' => GroundState::Tree,
-                b'.' => GroundState::Empty,
-                _ => unreachable!("{}", by),
-            };
+            arr[(y, x)] = GroundState::from_char(by);
         }
     }
     arr
 }
 
 pub fn part1(parsed: &Parsed) -> Solution {
+    assert_eq!(parsed.strides()[1], 1);
     let mut count = 0;
     for (y, row) in parsed.rows().into_iter().enumerate() {
-        for comb in row
+        for [a, b] in row
             .iter()
             .enumerate()
-            .filter(|(_, x)| **x == GroundState::Tree)
-            .combinations(2)
+            .filter_map(|(i, &x)| (x == GroundState::Tree).then_some(i))
+            .combinations()
         {
-            let x1 = comb[0].0;
-            let x2 = comb[1].0;
-            let leftmost = x1.min(x2);
-            let rightmost = x1.max(x2);
-            let distance = rightmost - leftmost;
+            // const_combinations always emits these in order, but this is not promised anywhere in
+            // their docs,
+            debug_assert!(a < b);
 
-            assert!(parsed[(y, x1)].is_tree());
-            assert!(parsed[(y, x2)].is_tree());
-            if let Some(true) = parsed.get((y + distance, x1)).map(|x| x.is_tree())
-                && let Some(true) = parsed.get((y + distance, x2)).map(|x| x.is_tree())
+            let distance = b - a;
+
+            if let Some(true) = parsed.get((y + distance, b)).map(|x| x.is_tree())
+                && let Some(true) = parsed.get((y + distance, a)).map(|x| x.is_tree())
             {
                 count += 1;
             }
@@ -78,34 +83,36 @@ pub fn part1(parsed: &Parsed) -> Solution {
 }
 
 pub fn part2(parsed: &Parsed) -> Solution {
-    let mut seen = HashSet::new();
-    for comb in parsed
+    assert_eq!(parsed.strides()[1], 1);
+    let mut seen = 0;
+    // let mut seen = FxHashSet::default();
+    for [a, b] in parsed
         .indexed_iter()
-        .filter(|x| x.1.is_tree())
-        .combinations(2)
+        .filter_map(|(i, &x)| (x == GroundState::Tree).then_some(i))
+        .combinations()
     {
-        let a = Vec2D::from(comb[0].0);
-        let b = Vec2D::from(comb[1].0);
-        let mut dist = a.signed_sub(b);
-        dist.rotate_right();
+        // See above
+        debug_assert!(a < b);
 
-        for (c, d) in [
-            (a.signed() + dist, b.signed() + dist),
-            (a.signed() - dist, b.signed() - dist),
-        ] {
-            if let Some(c) = c.unsigned()
-                && let Some(d) = d.unsigned()
-                && let Some(true) = parsed.get(c).map(|x| x.is_tree())
+        let a = Vec2D::from(a).signed();
+        let b = Vec2D::from(b).signed();
+        let ab = b - a;
+        let bc = ab.rotate_right();
+
+        if bc.x >= 0 {
+            // SAFETY: bc is positive (see the debug_asserts above), so any additions to b and a are positive
+            let c = unsafe { (b + bc).unsigned().unwrap_unchecked() };
+            let d = unsafe { (a + bc).unsigned().unwrap_unchecked() };
+
+            if let Some(true) = parsed.get(c).map(|x| x.is_tree())
                 && let Some(true) = parsed.get(d).map(|x| x.is_tree())
             {
-                let mut v = [a, b, c, d];
-                v.sort_unstable();
-                seen.insert(v);
+                seen += 1;
             }
         }
     }
 
-    seen.len() as u64
+    seen
 }
 
 pub fn run(input: &str) {

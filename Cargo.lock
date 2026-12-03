@@ -231,9 +231,12 @@ dependencies = [
  "clap 4.5.21",
  "color-eyre",
  "common",
+ "const-combinations",
  "criterion 0.8.2",
  "emergence",
  "itertools 0.15.0",
+ "ndarray 0.17.2",
+ "rustc-hash 2.1.3",
  "safe-transmute",
 ]
 
@@ -323,7 +326,7 @@ dependencies = [
  "proc-macro2",
  "quote",
  "regex",
- "rustc-hash 2.1.0",
+ "rustc-hash 2.1.3",
  "shlex",
  "syn 2.0.90",
 ]
@@ -593,7 +596,7 @@ version = "0.1.0"
 dependencies = [
  "collect_slice",
  "memchr",
- "ndarray 0.16.1",
+ "ndarray 0.17.2",
  "num-traits",
  "smallvec 2.0.0-alpha.7",
 ]
@@ -611,6 +614,12 @@ dependencies = [
  "ryu",
  "static_assertions",
 ]
+
+[[package]]
+name = "const-combinations"
+version = "2.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "6a1763875bf7e5815d392b58781fc292608629109337ac664e13db89c95c246b"
 
 [[package]]
 name = "core-foundation"
@@ -1563,6 +1572,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "ndarray"
+version = "0.17.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "520080814a7a6b4a6e9070823bb24b4531daac8c4627e08ba5de8c5ef2f2752d"
+dependencies = [
+ "matrixmultiply",
+ "num-complex",
+ "num-integer",
+ "num-traits",
+ "portable-atomic",
+ "portable-atomic-util",
+ "rawpointer",
+ "rayon",
+]
+
+[[package]]
 name = "nohash-hasher"
 version = "0.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1729,7 +1754,7 @@ dependencies = [
  "indexmap 2.7.0",
  "integer-sqrt",
  "num-traits",
- "rustc-hash 2.1.0",
+ "rustc-hash 2.1.3",
  "thiserror",
 ]
 
@@ -2018,9 +2043,9 @@ checksum = "08d43f7aa6b08d49f382cde6a7982047c3426db949b1424bc4b7ec9ae12c6ce2"
 
 [[package]]
 name = "rustc-hash"
-version = "2.1.0"
+version = "2.1.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c7fb8039b3032c191086b10f11f319a6e99e1e82889c5cc6046f515c9db1d497"
+checksum = "6b1e7f9a428571be2dc5bc0505c13fb6bf936822b894ec87abf8a08a4e51742d"
 
 [[package]]
 name = "rustls"
