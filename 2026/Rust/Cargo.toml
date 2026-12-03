@@ -17,6 +17,7 @@ criterion = "0.8.2"
 itertools = "0.15.0"
 bstr = "1.14.0"
 safe-transmute = "0.11.3"
+ndarray = { version = "0.17.2", features = ["rayon"] }
 
 [[bench]]
 name = "aoc_2026"

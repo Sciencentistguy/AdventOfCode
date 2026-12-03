@@ -7,7 +7,7 @@ use std::{
 use ndarray::{Dimension, Ix, Ix2, Ixs, NdIndex};
 
 #[repr(C)]
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default, PartialOrd)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default, PartialOrd, Ord)]
 pub struct Vec2D<T> {
     pub x: T,
     pub y: T,
