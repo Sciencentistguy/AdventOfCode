@@ -227,6 +227,7 @@ dependencies = [
 name = "aoc-2026"
 version = "0.1.0"
 dependencies = [
+ "arraydeque",
  "arrayvec",
  "bstr",
  "clap 4.5.21",
@@ -261,6 +262,12 @@ checksum = "cab112f0a86d568ea0e627cc1d6be74a1e9cd55214684db5561995f6dad897c6"
 dependencies = [
  "num-traits",
 ]
+
+[[package]]
+name = "arraydeque"
+version = "0.5.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "7d902e3d592a523def97af8f317b08ce16b7ab854c1985a0c671e6f15cebc236"
 
 [[package]]
 name = "arrayvec"
