@@ -1,29 +1,27 @@
-use bstr::ByteSlice;
+use std::{hint::assert_unchecked, num::NonZeroU8};
+
+use arrayvec::ArrayVec;
 use itertools::Itertools;
 use rustc_hash::FxHashSet;
 
-type Parsed = Vec<Button>;
-type Solution = u64;
+type Parsed = ArrayVec<Button, 16>;
+type Solution = u32;
 
 #[derive(Debug)]
 pub enum Button {
     AppendNum(u8),
     MulNum(u8),
-    DivNum(u8),
+    DivNum(NonZeroU8),
     ReplaceNum { from: u8, to: u8 },
     Octal,
     Backspace,
 }
 
 impl Button {
-    fn new(s: &str) -> Self {
-        let s = s.as_bytes();
-        // The first char is always a '['
-        debug_assert_eq!(s[0], b'[');
-
+    fn new(s: &[u8]) -> Self {
         match s[1] {
             b'*' => Self::MulNum(s[2] - b'0'),
-            b'/' => Self::DivNum(s[2] - b'0'),
+            b'/' => Self::DivNum(NonZeroU8::try_from(s[2] - b'0').unwrap()),
             b'o' => Self::Octal,
             b'b' => Self::Backspace,
             b'0'..=b'9' => match s[2] {
@@ -32,16 +30,26 @@ impl Button {
                     from: s[1] - b'0',
                     to: s[4] - b'0',
                 },
-                _ => unreachable!("inside 0-9: {}", s.as_bstr()),
+                _ => unreachable!(),
             },
-            _ => unreachable!("{}", s.as_bstr()),
+            _ => unreachable!(),
         }
     }
-    fn apply(&self, display: u64) -> u64 {
+    const fn token_length(&self) -> usize {
+        match self {
+            Self::AppendNum(_) => 3,
+            Self::MulNum(_) => 4,
+            Self::DivNum(_) => 4,
+            Self::Backspace => 6,
+            Self::Octal => 5,
+            Self::ReplaceNum { from: _, to: _ } => 6,
+        }
+    }
+    fn apply(&self, display: u32) -> u32 {
         let next = match self {
-            Self::AppendNum(x) => (display * 10) + *x as u64,
-            Self::MulNum(x) => display * *x as u64,
-            Self::DivNum(x) => display / *x as u64,
+            Self::AppendNum(x) => (display * 10) + *x as u32,
+            Self::MulNum(x) => display * *x as u32,
+            Self::DivNum(x) => display / x.get() as u32,
             Self::Backspace => display / 10,
             Self::Octal => {
                 let mut i = 1;
@@ -56,15 +64,15 @@ impl Button {
             }
             Self::ReplaceNum { from, to } => {
                 if display == 0 {
-                    *to as u64
+                    *to as u32
                 } else {
                     let mut new = 0;
                     let mut old = display;
                     let mut i = 1;
                     while old != 0 {
                         let mut next_digit = old % 10;
-                        if next_digit == *from as u64 {
-                            next_digit = *to as u64;
+                        if next_digit == *from as u32 {
+                            next_digit = *to as u32;
                         }
                         new += next_digit * i;
                         old /= 10;
@@ -79,10 +87,25 @@ impl Button {
 }
 
 pub fn parse(input: &str) -> Parsed {
-    input.split_ascii_whitespace().map(Button::new).collect()
+    let mut input = input.as_bytes();
+    let mut out = Parsed::new();
+
+    // The first char is always a '['
+    debug_assert_eq!(input[0], b'[');
+
+    while !input.is_empty() {
+        let next = Button::new(input);
+        let len = next.token_length() + 1;
+        let len = input.len().min(len);
+        input = &input[len..];
+        out.push(next);
+    }
+
+    out
 }
 
 pub fn part1(buttons: &Parsed) -> Solution {
+    // TODO: turn this into a depth-limited BFS based on the algorithm from part2
     let mut seen = FxHashSet::default();
     for v in std::iter::repeat_n(buttons, 3).multi_cartesian_product() {
         let mut n = 0;
@@ -97,23 +120,34 @@ pub fn part1(buttons: &Parsed) -> Solution {
 }
 
 pub fn part2(buttons: &Parsed) -> Solution {
-    let mut seen = FxHashSet::default();
-    seen.reserve(10000);
-    let mut stack = vec![0];
+    let mut total = 0;
+    let mut seen = [false; 10000];
+    let mut stack = Vec::with_capacity(10000);
+    stack.push(0);
+    seen[0] = true;
     while let Some(prev) = stack.pop() {
-        if !seen.insert(prev) {
-            continue;
-        }
-
         for button in buttons {
             let next = button.apply(prev);
-            if !seen.contains(&next) {
+            // SAFETY: apply can only return a value higher than this if one is passed in, and given
+            // that every number that gets here is the output of apply, starting at 0, that's
+            // impossible
+            unsafe {
+                assert_unchecked(next < 10000);
+            }
+            if !seen[next as usize] {
+                seen[next as usize] = true;
+                total += next;
                 stack.push(next);
             }
         }
     }
 
-    seen.iter().sum()
+    // dbg!(stack.capacity());
+    total
+    // seen.iter()
+    //     .enumerate()
+    //     .filter_map(|(i, seen)| seen.then_some(i as u32))
+    //     .sum()
 }
 
 pub fn run(input: &str) {
