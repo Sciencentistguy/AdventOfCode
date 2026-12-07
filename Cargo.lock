@@ -229,6 +229,7 @@ version = "0.1.0"
 dependencies = [
  "arraydeque",
  "arrayvec",
+ "bimap",
  "bstr",
  "clap 4.5.21",
  "color-eyre",
@@ -321,6 +322,12 @@ name = "base64"
 version = "0.21.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9d297deb1925b89f2ccc13d7635fa0714f12c87adce1c75356b39ca9b7178567"
+
+[[package]]
+name = "bimap"
+version = "0.6.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "230c5f1ca6a325a32553f8640d31ac9b49f2411e901e427570154868b46da4f7"
 
 [[package]]
 name = "bindgen"

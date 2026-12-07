@@ -2,6 +2,7 @@ use std::{
     fmt::Display,
     ops::{Add, AddAssign, Div, Mul, Neg, Rem, Sub},
     simd::prelude::*,
+    str::FromStr,
 };
 
 use ndarray::{Dimension, Ix, Ix2, Ixs, NdIndex};
@@ -56,7 +57,6 @@ impl<T> Vec2D<T> {
     {
         self.x * other.y - self.y * other.x
     }
-
 }
 
 impl<T> Add for Vec2D<T>
@@ -137,6 +137,29 @@ where
 {
     fn from(vec: Vec2D<T>) -> Self {
         [vec.x, vec.y]
+    }
+}
+
+impl<T> FromStr for Vec2D<T>
+where
+    T: FromStr,
+    <T as FromStr>::Err: std::fmt::Debug,
+{
+    type Err = !;
+
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        let (x, y) = s.split_once(',').unwrap();
+
+        let f = |mut x: &str| -> T {
+            if x.starts_with('+') {
+                x = &x[1..];
+            }
+            x.parse().unwrap()
+        };
+
+        let x = f(x);
+        let y = f(y);
+        Ok(Self { x, y })
     }
 }
 
