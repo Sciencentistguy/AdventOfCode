@@ -24,6 +24,7 @@ arrayvec = "0.7.9"
 petgraph = "0.8.3"
 arraydeque = "0.5.1"
 bimap = "0.6.3"
+multimap = "0.10.1"
 
 [[bench]]
 name = "aoc_2026"
