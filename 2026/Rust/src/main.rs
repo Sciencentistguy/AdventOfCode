@@ -15,6 +15,7 @@ mod day05;
 mod day06;
 mod day07;
 mod day08;
+mod day11;
 
 fn main() -> Result<ExitCode> {
     let opt = Opt::parse();
@@ -34,6 +35,7 @@ fn main() -> Result<ExitCode> {
         6 => day06::run(&aoc.read_or_fetch(6)?),
         7 => day07::run(&aoc.read_or_fetch(7)?),
         8 => day08::run(&aoc.read_or_fetch(8)?),
+        11 => day11::run(&aoc.read_or_fetch(11)?),
         _ => {
             eprintln!();
             return Ok(ExitCode::FAILURE);

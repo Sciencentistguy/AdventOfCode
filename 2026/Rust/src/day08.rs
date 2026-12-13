@@ -37,7 +37,10 @@ pub fn part1(rules: &Parsed) -> Solution {
         n += 1;
     }
 
-    string[rules.start - 1..][..rules.length].to_str().unwrap().to_owned()
+    string[rules.start - 1..][..rules.length]
+        .to_str()
+        .unwrap()
+        .to_owned()
 }
 
 pub fn part2(parsed: &Parsed) -> Solution {

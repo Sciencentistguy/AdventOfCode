@@ -66,7 +66,7 @@ fn shortest_period(barcode: &[Option<Colour>]) -> usize {
         return l;
     }
     // if we haven't found one yet, the answer is the upper bound
-    barcode.len() 
+    barcode.len()
 }
 
 pub fn part1(barcodes: &Parsed) -> Solution {
