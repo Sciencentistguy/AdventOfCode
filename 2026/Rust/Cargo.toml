@@ -14,7 +14,7 @@ common = { path = "../../aoc-common-rs" }
 clap = { version = "4.5.21", features = ["derive", "env"] }
 color-eyre = "0.6.3"
 criterion = "0.8.2"
-itertools = "0.15.0"
+itertools = "0.16.0"
 bstr = "1.14.0"
 safe-transmute = "0.11.3"
 ndarray = { version = "0.17.2", features = ["rayon"] }
